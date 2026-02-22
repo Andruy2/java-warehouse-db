@@ -1,0 +1,23 @@
+{
+  "FOOD" : {
+    "123" : {
+      "id" : "123",
+      "name" : "Сып",
+      "basePrice" : 500,
+      "quantity" : 20,
+      "category" : "FOOD",
+      "expDate" : [ 2026, 3, 26 ]
+    }
+  },
+  "TECHNICS" : {
+    "T-12" : {
+      "id" : "T-12",
+      "name" : "Телевизор",
+      "basePrice" : 30000.00,
+      "quantity" : 20,
+      "category" : "TECHNICS",
+      "warrantyMonths" : 12,
+      "fragile" : true
+    }
+  }
+}

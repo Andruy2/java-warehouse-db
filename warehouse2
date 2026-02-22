@@ -1,0 +1,58 @@
+FOOD;1234;Молоко;100;20;2026-02-20
+public synchronized void saveToFile(String fileName) {
+        // 1. Подготавливаем данные (flatMap схлопывает вложенные Map в один поток товаров)
+        List<String> lines = inventory.values().stream()
+                .flatMap(innerMap -> innerMap.values().stream())
+                .map(Product::toCsvString)
+                .toList();
+        try {
+            // 2. Записываем всё одним махом
+            Files.write(Paths.get(fileName), lines, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            System.err.println("Ошибка при сохранении файла: " + e.getMessage());
+        }
+    }
+
+    public synchronized void loadFromFile(String fileName) {
+        Path path = Paths.get(fileName);
+
+        // Если файла еще нет (первый запуск), просто выходим
+        if (!Files.exists(path)) return;
+
+        try (Stream<String> lines = Files.lines(path)) {
+            lines.forEach(line -> {
+                String[] parts = line.split(";");
+                if (parts.length < 2) return; // Пропускаем пустые строки
+
+                String type = parts[0];
+                try {
+                    Product product = switch (type) {
+                        case "FOOD" -> new FoodProduct(
+                                parts[1], // id
+                                parts[2], // name
+                                new BigDecimal(parts[3]), // price
+                                Integer.parseInt(parts[4]), // quantity
+                                LocalDate.parse(parts[5]) // expiryDate
+                        );
+                        case "TECHNO" -> new TechnoProduct(
+                                parts[1], parts[2], new BigDecimal(parts[3]),
+                                Integer.parseInt(parts[4]),
+                                Integer.parseInt(parts[5]), // warranty
+                                Boolean.parseBoolean(parts[6]) // fragile
+                        );
+                        default -> null;
+                    };
+
+                    if (product != null) {
+                        // Используем твой готовый метод добавления
+                        // Он сам разложит товар по нужным Map внутри склада
+                        this.addProduct(product);
+                    }
+                } catch (Exception e) {
+                    System.err.println("Ошибка при чтении строки: " + line + ". Пропускаем.");
+                }
+            });
+        } catch (IOException e) {
+            System.err.println("Ошибка при чтении файла: " + e.getMessage());
+        }
+    }
